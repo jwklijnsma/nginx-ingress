@@ -213,16 +213,8 @@ dev-env-stop: ## Deletes local Kubernetes cluster created by kind.
 
 
 .PHONY: live-docs
-live-docs: ## Build and launch a local copy of the documentation website in http://localhost:8000
-	@docker build ${PLATFORM_FLAG} ${PLATFORM} \
-                  		--no-cache \
-                  		 -t ingress-nginx-docs .github/actions/mkdocs
-	@docker run ${PLATFORM_FLAG} ${PLATFORM} --rm -it \
-		-p 8000:8000 \
-		-v ${PWD}:/docs \
-		--entrypoint /bin/bash   \
-		ingress-nginx-docs \
-		-c "pip install -r /docs/docs/requirements.txt && mkdocs serve --dev-addr=0.0.0.0:8000"
+live-docs: ## Launch a local copy of the documentation website in http://localhost:8000
+	pip install -q -r requirements-docs.txt && zensical serve
 
 .PHONY: misspell
 misspell:  ## Check for spelling errors.
@@ -284,5 +276,5 @@ release: builder clean
 
 .PHONY: build-docs
 build-docs:
-	pip install -r docs/requirements.txt
-	mkdocs build --config-file mkdocs.yml
+	pip install -q -r requirements-docs.txt
+	zensical build --clean --strict
