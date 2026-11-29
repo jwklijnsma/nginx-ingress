@@ -55,7 +55,7 @@ env:
 jobs:
   go-deps:
     name: Go vulnerability fixes
-    runs-on: ubuntu-26.04
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","projects"]') }}
     permissions:
       contents: write
     outputs:
@@ -131,7 +131,7 @@ jobs:
   go-test:
     name: Go unit tests
     needs: go-deps
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest  # needs sudo; gh-runner jobs run without root
     steps:
       - uses: actions/checkout@v7
         with:
