@@ -28,7 +28,7 @@ concurrency:
 jobs:
   prepare:
     name: Bump versions and tag
-    runs-on: ubuntu-26.04
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","projects"]') }}
     permissions:
       contents: write
     outputs:
