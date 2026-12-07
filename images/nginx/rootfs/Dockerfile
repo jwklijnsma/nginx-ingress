@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-FROM alpine:3.24 AS builder
+FROM alpine:3.25 AS builder
 
 COPY . /
 
@@ -34,7 +34,7 @@ RUN apk add --no-cache pax-utils \
   && echo "runtime deps:" && cat /usr/local/runtime-deps.txt
 
 # Use a multi-stage build
-FROM alpine:3.24.4
+FROM alpine:3.25.0
 
 ENV PATH=$PATH:/usr/local/luajit/bin:/usr/local/nginx/sbin:/usr/local/nginx/bin
 
