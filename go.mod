@@ -32,7 +32,7 @@ require (
 	go.yaml.in/yaml/v4 v4.0.0
 	golang.org/x/crypto v0.60.0
 	golang.org/x/oauth2 v0.38.0
-	google.golang.org/grpc v1.85.0
+	google.golang.org/grpc v1.85.1
 	gopkg.in/go-playground/pool.v3 v3.1.1
 	gopkg.in/mcuadros/go-syslog.v2 v2.3.0
 	helm.sh/helm/v4 v4.3.3
