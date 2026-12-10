@@ -28,6 +28,7 @@ FILES=(
   charts/bitnami-nginx-ingress-controller/Chart.yaml
   charts/bitnami-nginx-ingress-controller/values.yaml
   README.md
+  .gitlab-ci.yml
 )
 
 for f in "${FILES[@]}"; do

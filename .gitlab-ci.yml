@@ -1,0 +1,66 @@
+# GitLab CI: build the Bitnami-style nginx-ingress-controller image of this fork
+# and push it to Harbor.
+#
+# Instead of cloning github.com/bitnami/containers and patching its Dockerfile,
+# this layers images/bitnami-nginx-ingress-controller/rootfs/Dockerfile on the
+# patched controller image (NGINX CVE fixes) published by this repository.
+#
+# Works in two setups:
+#   - this repository mirrored into GitLab: the checkout itself is used;
+#   - a separate component project holding only this file: the fork is cloned
+#     at NGINX_INGRESS_REF.
+#
+# Variables (CI/CD settings):
+#   HARBOR_URL_SITE_GN2, HARBOR_USER   registry and robot account
+#   HARBOR_TOKEN_GN2                   token for GN2 (falls back to HARBOR_TOKEN_GN3)
+#   CONTROLLER_REGISTRY                where the patched controller is pulled from;
+#                                      set to a Harbor proxy-cache project if ghcr.io
+#                                      is not reachable from the runners
+#   NGINX_INGRESS_REF                  tag/branch to clone (default: latest release)
+#   IMAGE_PUSH_TAG                     override the tag (default: content of TAG)
+
+variables:
+  COMPONENT_NAME: nginx-ingress-controller-container
+  NGINX_INGRESS_REPO: https://github.com/jwklijnsma/nginx-ingress.git
+  NGINX_INGRESS_REF: v1.15.1-jwk.9
+  CONTROLLER_REGISTRY: ghcr.io/jwklijnsma/nginx-ingress
+
+stages:
+  - build
+
+docker-image-gn2:
+  image: $HARBOR_URL_SITE_GN2/quay/buildah/stable:latest
+  stage: build
+  variables:
+    IMAGE_PUSH_NAME: $HARBOR_URL_SITE_GN2/quattro/bitnami/nginx-ingress-controller
+    STORAGE_DRIVER: vfs                 # required in unprivileged k8s pods
+    BUILDAH_FORMAT: docker              # produce docker-compatible images
+    BUILDAH_ISOLATION: chroot           # RUN steps without user namespaces
+  before_script:
+    # log in to the registry that is pushed to (and pulled from)
+    - buildah login -u "$HARBOR_USER" -p "${HARBOR_TOKEN_GN2:-$HARBOR_TOKEN_GN3}" "$HARBOR_URL_SITE_GN2"
+  script:
+    - |
+      if [ -d "$CI_PROJECT_DIR/images/bitnami-nginx-ingress-controller/rootfs" ]; then
+        SRC="$CI_PROJECT_DIR"
+        COMMIT_SHA="$CI_COMMIT_SHA"
+      else
+        command -v git >/dev/null || microdnf install -y git
+        git clone --depth 1 --branch "$NGINX_INGRESS_REF" "$NGINX_INGRESS_REPO" /tmp/nginx-ingress
+        SRC=/tmp/nginx-ingress
+        COMMIT_SHA="$(git -C "$SRC" rev-parse HEAD)"
+      fi
+    - IMAGE_PUSH_TAG="${IMAGE_PUSH_TAG:-$(cat "$SRC/TAG")}"
+    - CONTROLLER_IMAGE="$CONTROLLER_REGISTRY/controller:$IMAGE_PUSH_TAG"
+    - echo "Building $IMAGE_PUSH_NAME:$IMAGE_PUSH_TAG on $CONTROLLER_IMAGE"
+    - >-
+      buildah build
+      --file "$SRC/images/bitnami-nginx-ingress-controller/rootfs/Dockerfile"
+      --build-arg CONTROLLER_IMAGE="$CONTROLLER_IMAGE"
+      --build-arg VERSION="$IMAGE_PUSH_TAG"
+      --build-arg COMMIT_SHA="$COMMIT_SHA"
+      --tag "$IMAGE_PUSH_NAME:$IMAGE_PUSH_TAG"
+      "$SRC/images/bitnami-nginx-ingress-controller/rootfs"
+    # same check as the GitHub workflow: Bitnami chart expects uid 1001
+    - test "$(buildah inspect --type image --format '{{.OCIv1.Config.User}}' "$IMAGE_PUSH_NAME:$IMAGE_PUSH_TAG")" = 1001
+    - buildah push "$IMAGE_PUSH_NAME:$IMAGE_PUSH_TAG"
