@@ -89,7 +89,10 @@ jobs:
 
       - name: Re-check with new Go
         if: steps.fix.outputs.rc == '3'
-        run: hack/fork/fix-go-vulns.sh .
+        run: |
+          # a govulncheck built with the old Go cannot load the newer standard library
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          hack/fork/fix-go-vulns.sh .
 
       - name: Fix kube-webhook-certgen module
         run: hack/fork/fix-go-vulns.sh images/kube-webhook-certgen/rootfs
