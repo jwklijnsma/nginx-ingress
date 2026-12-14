@@ -16,12 +16,12 @@ from 2026-11-18.
 | LuaJIT (openresty/luajit2) | v2.1-20250117 | v2.1-20261107 |
 | NDK / set-misc / headers-more / lua-upstream | 0.3.3 / 0.33 / 0.37 / 0.07 | 0.3.4 / 0.34 / 0.40 / 0.08 |
 | lua-cjson, resty-dns/-memcached/-redis/-string | 2.1.0.14, 0.23/0.17/0.31/0.16 | 2.1.0.20, 0.24/0.18/0.34/0.19 |
-| Go toolchain | 1.26.1 | 1.26.11 |
+| Go toolchain | 1.26.1 | 1.26.12 |
 | Go modules | as released | vulnerable modules raised to fixed versions by `hack/fork/fix-go-vulns.sh` (in CI) |
 | ModSecurity (libmodsecurity) | v3.0.14 | v3.0.17 (now built with PCRE2) |
 | njs | 0.9.0 | 1.0.2 |
 | Alpine | 3.23.3 | 3.23 (latest point release), `patch` removed from runtime image |
-| kube-webhook-certgen | registry.k8s.io v1.6.9 | rebuilt with Go 1.26.11 and fixed modules |
+| kube-webhook-certgen | registry.k8s.io v1.6.9 | rebuilt with Go 1.26.12 and fixed modules |
 | Images | registry.k8s.io | `ghcr.io/jwklijnsma/nginx-ingress/{nginx,controller,bitnami-nginx-ingress-controller,kube-webhook-certgen}` (cosign-signed) |
 
 Patch notes:
@@ -103,7 +103,7 @@ v1.15.1 already contains the Feb 2026 controller fixes (CVE-2026-24512, -1580, -
 
 ## Go toolchain and module CVEs
 
-Go **1.26.11** covers the standard-library CVEs published since v1.15.1 (built with 1.26.1).
+Go **1.26.12** covers the standard-library CVEs published since v1.15.1 (built with 1.26.1).
 Among them: CVE-2026-32282, -42505, -39822, -39825, -39823, -42499, -33818, -56859, -56853,
 -56862, -56858, -56860, -94448, -97030, -78659, -56866, -97031, -94440, -78667, -78660,
 -78669, -78663, -94439, -97032, -111943 and -97054.
