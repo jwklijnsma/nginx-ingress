@@ -29,6 +29,7 @@ jobs:
   prepare:
     name: Bump versions and tag
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","projects"]') }}
+    timeout-minutes: 120
     permissions:
       contents: write
     outputs:
@@ -36,12 +37,12 @@ jobs:
       version: ${{ steps.tag.outputs.version }}
       previous: ${{ steps.tag.outputs.previous }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           fetch-depth: 0
 
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: GOLANG_VERSION
           cache: false
@@ -57,7 +58,7 @@ jobs:
 
       - name: Switch to the Go version the stdlib fixes need
         if: steps.fix.outputs.rc == '3'
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: GOLANG_VERSION
           cache: false
@@ -117,6 +118,7 @@ jobs:
     name: GitHub Release
     needs: [prepare, docker, helm]
     runs-on: ubuntu-26.04
+    timeout-minutes: 120
     permissions:
       contents: write
       packages: read
@@ -126,12 +128,12 @@ jobs:
       REGISTRY: ghcr.io/${{ github.repository_owner }}/nginx-ingress
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.prepare.outputs.sha }}
           fetch-depth: 0
 
-      - uses: docker/login-action@v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
