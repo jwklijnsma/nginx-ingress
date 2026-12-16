@@ -34,7 +34,7 @@ RUN apk add --no-cache pax-utils \
   && echo "runtime deps:" && cat /usr/local/runtime-deps.txt
 
 # Use a multi-stage build
-FROM alpine:3.25.0
+FROM alpine:3.25.1
 
 ENV PATH=$PATH:/usr/local/luajit/bin:/usr/local/nginx/sbin:/usr/local/nginx/bin
 
