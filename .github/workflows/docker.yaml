@@ -56,16 +56,17 @@ jobs:
   go-deps:
     name: Go vulnerability fixes
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","projects"]') }}
+    timeout-minutes: 120
     permissions:
       contents: write
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
       suffix: ${{ steps.suffix.outputs.suffix }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref || github.sha }}
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: GOLANG_VERSION
           cache: false
@@ -82,7 +83,7 @@ jobs:
 
       - name: Switch to the Go version the stdlib fixes need
         if: steps.fix.outputs.rc == '3'
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: GOLANG_VERSION
           cache: false
@@ -132,11 +133,12 @@ jobs:
     name: Go unit tests
     needs: go-deps
     runs-on: ubuntu-latest  # needs sudo; gh-runner jobs run without root
+    timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.go-deps.outputs.sha }}
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: GOLANG_VERSION
       - name: Test environment (what upstream's test-runner image provides)
@@ -169,11 +171,11 @@ jobs:
       packages: write
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.go-deps.outputs.sha }}
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/login-action@v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         if: env.PUSH == 'true'
         with:
           registry: ghcr.io
@@ -201,17 +203,18 @@ jobs:
     needs: [go-deps, nginx-base]
     if: github.event_name != 'pull_request' && inputs.verify_only != true
     runs-on: ubuntu-26.04
+    timeout-minutes: 120
     permissions:
       contents: read
       packages: write
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.go-deps.outputs.sha }}
-      - uses: docker/setup-buildx-action@v4
-      - uses: sigstore/cosign-installer@v4.1.4
-      - uses: docker/login-action@v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -228,8 +231,9 @@ jobs:
     name: Lua unit tests
     needs: [go-deps, nginx-base-manifest]
     runs-on: ubuntu-26.04
+    timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.go-deps.outputs.sha }}
       - name: Run busted inside the patched NGINX base image
@@ -259,10 +263,10 @@ jobs:
       packages: write
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.go-deps.outputs.sha }}
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: GOLANG_VERSION
       - name: Build controller binaries
@@ -272,8 +276,8 @@ jobs:
           COMMIT_SHA: ${{ needs.go-deps.outputs.sha }}
           REPO_INFO: https://github.com/${{ github.repository }}
         run: TAG="$(cat TAG)${{ needs.go-deps.outputs.suffix }}" bash build/build.sh
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/login-action@v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         if: env.PUSH == 'true'
         with:
           registry: ghcr.io
@@ -304,18 +308,19 @@ jobs:
     name: kube-webhook-certgen
     needs: go-deps
     runs-on: ubuntu-26.04
+    timeout-minutes: 120
     permissions:
       contents: read
       packages: write
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.go-deps.outputs.sha }}
-      - uses: docker/setup-qemu-action@v4
-      - uses: docker/setup-buildx-action@v4
-      - uses: sigstore/cosign-installer@v4.1.4
-      - uses: docker/login-action@v4
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         if: env.PUSH == 'true'
         with:
           registry: ghcr.io
@@ -341,17 +346,18 @@ jobs:
     needs: [go-deps, controller]
     if: github.event_name != 'pull_request' && inputs.verify_only != true
     runs-on: ubuntu-26.04
+    timeout-minutes: 120
     permissions:
       contents: read
       packages: write
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.go-deps.outputs.sha }}
-      - uses: docker/setup-buildx-action@v4
-      - uses: sigstore/cosign-installer@v4.1.4
-      - uses: docker/login-action@v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -366,7 +372,7 @@ jobs:
           echo "image=$T@$D" >> "$GITHUB_OUTPUT"
           echo "controller: \`$T@$D\`" >> "$GITHUB_STEP_SUMMARY"
       - name: Trivy (report)
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ steps.merge.outputs.image }}
           severity: CRITICAL,HIGH
@@ -378,18 +384,19 @@ jobs:
     needs: [go-deps, controller-manifest]
     if: github.event_name != 'pull_request' && inputs.verify_only != true
     runs-on: ubuntu-26.04
+    timeout-minutes: 120
     permissions:
       contents: read
       packages: write
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.go-deps.outputs.sha }}
-      - uses: docker/setup-qemu-action@v4
-      - uses: docker/setup-buildx-action@v4
-      - uses: sigstore/cosign-installer@v4.1.4
-      - uses: docker/login-action@v4
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -426,18 +433,19 @@ jobs:
     needs: [go-deps, nginx-base-manifest]
     if: github.event_name != 'pull_request' && inputs.verify_only != true
     runs-on: ubuntu-26.04
+    timeout-minutes: 120
     permissions:
       contents: read
       packages: write
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.go-deps.outputs.sha }}
-      - uses: docker/setup-qemu-action@v4
-      - uses: docker/setup-buildx-action@v4
-      - uses: sigstore/cosign-installer@v4.1.4
-      - uses: docker/login-action@v4
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
