@@ -465,11 +465,11 @@ func (n *NGINXController) generateTemplate(cfg ngx_config.Configuration, ingress
 				klog.Warningf("Missing Service for SSL Passthrough backend %q", pb.Backend)
 				continue
 			}
-			port, err := strconv.Atoi(pb.Port.String()) // #nosec
+			port, err := strconv.ParseInt(pb.Port.String(), 10, 32) // #nosec
 			if err != nil {
 				for _, sp := range svc.Spec.Ports {
 					if sp.Name == pb.Port.String() {
-						port = int(sp.Port)
+						port = int64(sp.Port)
 						break
 					}
 				}
@@ -477,7 +477,7 @@ func (n *NGINXController) generateTemplate(cfg ngx_config.Configuration, ingress
 				for _, sp := range svc.Spec.Ports {
 					//nolint:gosec // Ignore G109 error
 					if sp.Port == int32(port) {
-						port = int(sp.Port)
+						port = int64(sp.Port)
 						break
 					}
 				}
@@ -487,7 +487,7 @@ func (n *NGINXController) generateTemplate(cfg ngx_config.Configuration, ingress
 			servers = append(servers, &tcpproxy.TCPServer{
 				Hostname:      pb.Hostname,
 				IP:            svc.Spec.ClusterIP,
-				Port:          port,
+				Port:          int(port),
 				ProxyProtocol: false,
 			})
 		}

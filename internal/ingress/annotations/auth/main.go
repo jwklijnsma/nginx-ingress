@@ -205,14 +205,17 @@ func (a auth) Parse(ing *networking.Ingress) (interface{}, error) {
 	}
 
 	passFileName := fmt.Sprintf("%v-%v-%v.passwd", ing.GetNamespace(), ing.UID, secret.UID)
-	passFilePath := filepath.Join(a.authDirectory, passFileName)
 
-	// Ensure password file name does not contain any path traversal characters.
-	if a.authDirectory != filepath.Dir(passFilePath) || passFileName != filepath.Base(passFilePath) {
+	// Ensure the password file name is a single path component: reject any path
+	// separators or parent directory references before joining it with the auth
+	// directory.
+	if strings.Contains(passFileName, "/") || strings.Contains(passFileName, "\\") || strings.Contains(passFileName, "..") {
 		return nil, ing_errors.LocationDeniedError{
 			Reason: fmt.Errorf("invalid password file name: %s", passFileName),
 		}
 	}
+
+	passFilePath := filepath.Join(a.authDirectory, passFileName)
 
 	switch secretType {
 	case fileAuth:

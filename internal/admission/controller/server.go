@@ -97,6 +97,9 @@ func (acs *AdmissionControllerServer) ServeHTTP(w http.ResponseWriter, req *http
 		return
 	}
 
+	// The admission response is JSON, not HTML.
+	w.Header().Set("Content-Type", "application/json")
+
 	if err := codec.Encode(result, w); err != nil {
 		klog.ErrorS(err, "failed to encode response body")
 		w.WriteHeader(http.StatusInternalServerError)
