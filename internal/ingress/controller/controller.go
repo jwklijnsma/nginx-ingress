@@ -536,7 +536,7 @@ func (n *NGINXController) getStreamServices(configmapName string, proto apiv1.Pr
 		}
 		var endps []ingress.Endpoint
 		/* #nosec */
-		targetPort, err := strconv.Atoi(svcPort) // #nosec
+		targetPort, err := strconv.ParseInt(svcPort, 10, 32) // #nosec
 		var zone string
 		if n.cfg.EnableTopologyAwareRouting {
 			zone = getIngressPodZone(svc)
@@ -1771,7 +1771,7 @@ func shouldCreateUpstreamForLocationDefaultBackend(upstream *ingress.Backend, lo
 }
 
 func externalNamePorts(name string, svc *apiv1.Service) *apiv1.ServicePort {
-	port, err := strconv.Atoi(name) // #nosec
+	port, err := strconv.ParseInt(name, 10, 32) // #nosec
 	if err != nil {
 		// not a number. check port names.
 		for _, svcPort := range svc.Spec.Ports {
@@ -1800,7 +1800,7 @@ func externalNamePorts(name string, svc *apiv1.Service) *apiv1.ServicePort {
 
 		tp := svcPort.TargetPort
 		if tp.IntValue() == 0 {
-			tp = intstr.FromInt(port)
+			tp = intstr.FromInt(int(port))
 		}
 
 		return &apiv1.ServicePort{

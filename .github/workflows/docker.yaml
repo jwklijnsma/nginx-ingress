@@ -60,7 +60,7 @@ jobs:
     permissions:
       contents: write
     outputs:
-      sha: ${{ steps.commit.outputs.sha }}
+      revision: ${{ steps.commit.outputs.sha }}
       suffix: ${{ steps.suffix.outputs.suffix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -137,7 +137,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.go-deps.outputs.sha }}
+          ref: ${{ needs.go-deps.outputs.revision }}
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: GOLANG_VERSION
@@ -173,7 +173,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.go-deps.outputs.sha }}
+          ref: ${{ needs.go-deps.outputs.revision }}
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         if: env.PUSH == 'true'
@@ -188,7 +188,7 @@ jobs:
           docker buildx build \
             --platform "linux/${{ matrix.arch }}" --provenance=false \
             --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
-            --label "org.opencontainers.image.revision=${{ needs.go-deps.outputs.sha }}" \
+            --label "org.opencontainers.image.revision=${{ needs.go-deps.outputs.revision }}" \
             --cache-from "type=gha,scope=nginx-${{ matrix.arch }}" \
             --cache-to "type=gha,mode=max,scope=nginx-${{ matrix.arch }}" \
             -t "${REGISTRY}/nginx:${TAG}-${{ matrix.arch }}" $OUT images/nginx/rootfs
@@ -211,7 +211,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.go-deps.outputs.sha }}
+          ref: ${{ needs.go-deps.outputs.revision }}
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -235,7 +235,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.go-deps.outputs.sha }}
+          ref: ${{ needs.go-deps.outputs.revision }}
       - name: Run busted inside the patched NGINX base image
         run: |
           docker run --rm -v "$PWD:/w" -w /w "${REGISTRY}/nginx:$(cat images/nginx/TAG)${{ needs.go-deps.outputs.suffix }}" bash -ec '
@@ -265,7 +265,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.go-deps.outputs.sha }}
+          ref: ${{ needs.go-deps.outputs.revision }}
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: GOLANG_VERSION
@@ -273,7 +273,7 @@ jobs:
         env:
           PKG: k8s.io/ingress-nginx
           ARCH: ${{ matrix.arch }}
-          COMMIT_SHA: ${{ needs.go-deps.outputs.sha }}
+          COMMIT_SHA: ${{ needs.go-deps.outputs.revision }}
           REPO_INFO: https://github.com/${{ github.repository }}
         run: TAG="$(cat TAG)${{ needs.go-deps.outputs.suffix }}" bash build/build.sh
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -294,7 +294,7 @@ jobs:
             --build-arg BASE_IMAGE="$BASE" \
             --build-arg VERSION="$(cat TAG)${SFX}" \
             --build-arg TARGETARCH="${{ matrix.arch }}" \
-            --build-arg COMMIT_SHA="${{ needs.go-deps.outputs.sha }}" \
+            --build-arg COMMIT_SHA="${{ needs.go-deps.outputs.revision }}" \
             --build-arg BUILD_ID="${{ github.run_id }}" \
             -t "${REGISTRY}/controller:$(cat TAG)${SFX}-${{ matrix.arch }}" $OUT rootfs
       - name: Smoke test
@@ -316,7 +316,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.go-deps.outputs.sha }}
+          ref: ${{ needs.go-deps.outputs.revision }}
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
@@ -354,7 +354,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.go-deps.outputs.sha }}
+          ref: ${{ needs.go-deps.outputs.revision }}
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -392,7 +392,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.go-deps.outputs.sha }}
+          ref: ${{ needs.go-deps.outputs.revision }}
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
@@ -408,7 +408,7 @@ jobs:
           docker buildx build --platform linux/amd64,linux/arm64 --provenance=false \
             --build-arg CONTROLLER_IMAGE="${REGISTRY}/controller:${V}" \
             --build-arg VERSION="${V}" \
-            --build-arg COMMIT_SHA="${{ needs.go-deps.outputs.sha }}" \
+            --build-arg COMMIT_SHA="${{ needs.go-deps.outputs.revision }}" \
             -t "$T" --push images/bitnami-nginx-ingress-controller/rootfs
           echo "T=$T" >> "$GITHUB_ENV"
       - name: Smoke test (uid 1001, capability kept, same NGINX)
@@ -441,7 +441,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.go-deps.outputs.sha }}
+          ref: ${{ needs.go-deps.outputs.revision }}
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
