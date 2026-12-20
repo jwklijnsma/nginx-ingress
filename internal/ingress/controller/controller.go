@@ -1814,7 +1814,7 @@ func externalNamePorts(name string, svc *apiv1.Service) *apiv1.ServicePort {
 	return &apiv1.ServicePort{
 		Protocol: "TCP",
 		//nolint:gosec // Ignore G109 error
-		Port:       int32(port),
+		Port: int32(port),
 		//nolint:gosec // Ignore G109 error
 		TargetPort: intstr.FromInt32(int32(port)),
 	}
