@@ -152,6 +152,12 @@ jobs:
           ASSETS="$(go run sigs.k8s.io/controller-runtime/tools/setup-envtest@release-0.23 use 1.35.x --bin-dir /tmp/envtest -p path)"
           sudo install -m 0755 "$ASSETS"/etcd "$ASSETS"/kube-apiserver "$ASSETS"/kubectl /usr/local/bin/
           /usr/local/bin/kube-apiserver --version
+      - name: Free the ports the flag tests expect (80, 443, ...)
+        run: |
+          # The flag tests refuse to start when 80/443/8181 are taken; show what holds them and stop web servers that the runner image ships
+          sudo ss -ltnp | grep -E ':(80|443|8181|10254|10246|10247)\b' || echo "nothing listens on 80/443/8181/10254"
+          sudo systemctl stop nginx apache2 haproxy docker.socket docker 2>/dev/null || true
+          sudo ss -ltnp | grep -E ':(80|443|8181)\b' || true
       - name: go vet + unit tests
         env:
           PKG: k8s.io/ingress-nginx
