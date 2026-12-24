@@ -24,7 +24,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/magefile/mage/mg"
 	"github.com/magefile/mage/sh"
 	"go.yaml.in/yaml/v4"
@@ -202,9 +202,8 @@ func githubClient() *github.Client {
 	ts := oauth2.StaticTokenSource(
 		&oauth2.Token{AccessToken: GITHUB_TOKEN},
 	)
-	oauthClient := oauth2.NewClient(ctx, ts)
-	// go-github v93: NewClient takes options and returns an error
-	client, err := github.NewClient(github.WithHTTPClient(oauthClient))
+	// go-github v94: WithHTTPClient is gone; the token source is passed directly
+	client, err := github.NewClient(github.WithTokenSource(ts))
 	utils.CheckIfError(err, "creating GitHub client")
 	return client
 }
