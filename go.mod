@@ -3,7 +3,7 @@ module k8s.io/ingress-nginx
 go 1.27.0
 
 require (
-	dario.cat/mergo v1.0.2
+	dario.cat/mergo v1.1.0
 	github.com/Anddd7/pb v0.0.0-20250506021228-7e355c18f206
 	github.com/blang/semver/v4 v4.0.0
 	github.com/eapache/channels v1.1.0
