@@ -45,7 +45,7 @@ require (
 	k8s.io/code-generator v0.38.0
 	k8s.io/component-base v0.38.0
 	k8s.io/klog/v2 v2.140.0
-	k8s.io/utils v0.0.0-20261209134722-0fdc4ec4e9cd
+	k8s.io/utils v0.0.0-20261228143213-df350c747765
 	pault.ag/go/sniff v0.0.0-20200207005214-cf7e4d167732
 	sigs.k8s.io/controller-runtime v0.25.3
 	sigs.k8s.io/mdtoc v1.4.0
