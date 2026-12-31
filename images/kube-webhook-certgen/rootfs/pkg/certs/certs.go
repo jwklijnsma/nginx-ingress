@@ -25,7 +25,7 @@ func GenerateCerts(host string) (ca []byte, cert []byte, key []byte) {
 	if err != nil {
 		log.WithField("err", err).Fatal("failed to generate serial number")
 	}
-	rootKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	rootKey, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
 	if err != nil {
 		log.WithField("err", err).Fatal("failed scdsa.GenerateKey")
 	}
@@ -48,7 +48,7 @@ func GenerateCerts(host string) (ca []byte, cert []byte, key []byte) {
 
 	ca = encodeCert(derBytes)
 
-	leafKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	leafKey, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
 	if err != nil {
 		log.WithField("err", err).Fatal("failed createLeafKey for certificate")
 	}
